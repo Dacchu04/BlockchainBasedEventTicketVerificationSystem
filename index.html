@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>Premium Blockchain Ticket System</title>
+<script src="https://cdn.jsdelivr.net/npm/ethers@5.7.2/dist/ethers.umd.min.js"></script>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Segoe UI",sans-serif}
+body{
+min-height:100vh;
+color:#fff;
+padding:24px;
+background:
+radial-gradient(circle at 20% 20%,rgba(59,130,246,.22),transparent 20%),
+radial-gradient(circle at 80% 10%,rgba(168,85,247,.22),transparent 18%),
+radial-gradient(circle at 70% 80%,rgba(16,185,129,.16),transparent 18%),
+linear-gradient(135deg,#020617,#0f172a,#111827);
+animation:bgmove 12s ease infinite alternate;
+}
+@keyframes bgmove{
+0%{background-position:0 0,0 0,0 0}
+100%{background-position:30px -20px,-20px 30px,20px 20px}
+}
+.container{max-width:1500px;margin:auto}
+.glass{
+background:rgba(255,255,255,.08);
+border:1px solid rgba(255,255,255,.12);
+backdrop-filter:blur(20px);
+-webkit-backdrop-filter:blur(20px);
+border-radius:28px;
+box-shadow:0 20px 60px rgba(0,0,0,.35);
+}
+.top{
+padding:30px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+gap:20px;
+flex-wrap:wrap;
+animation:fade .7s ease;
+}
+@keyframes fade{
+from{opacity:0;transform:translateY(18px)}
+to{opacity:1;transform:translateY(0)}
+}
+.brand{font-size:13px;color:#cbd5e1;letter-spacing:1px;margin-bottom:8px}
+h1{font-size:clamp(2rem,5vw,4rem)}
+.sub{color:#cbd5e1;max-width:820px;line-height:1.6;margin-top:8px}
+button{
+border:none;cursor:pointer;font-weight:700;
+transition:.25s ease
+}
+.connect{
+padding:14px 22px;border-radius:18px;background:#fff;color:#000
+}
+.connect:hover,.action:hover{transform:translateY(-2px) scale(1.02)}
+.grid{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(270px,1fr));
+gap:18px;
+margin-top:18px;
+}
+.card{padding:22px}
+.label{font-size:13px;color:#cbd5e1}
+.big{font-size:26px;font-weight:800;margin-top:8px;word-break:break-word}
+h3{font-size:21px;margin-bottom:12px}
+input{
+width:100%;
+padding:14px;
+margin:8px 0;
+border:none;
+outline:none;
+border-radius:16px;
+background:rgba(255,255,255,.08);
+color:#fff;
+font-size:15px;
+}
+.action{
+width:100%;
+padding:14px;
+border-radius:16px;
+background:linear-gradient(135deg,#2563eb,#7c3aed);
+color:#fff;
+margin-top:8px;
+}
+.status{padding:18px;margin-top:18px;word-break:break-word}
+.timeline{
+margin-top:18px;
+padding:22px;
+}
+.ticket{
+padding:16px;
+border-radius:18px;
+background:rgba(255,255,255,.06);
+margin-top:12px;
+border:1px solid rgba(255,255,255,.08);
+animation:fade .4s ease;
+}
+.badge{
+display:inline-block;
+padding:5px 10px;
+border-radius:999px;
+font-size:12px;
+font-weight:700;
+margin-top:8px;
+}
+.valid{background:rgba(16,185,129,.2);color:#6ee7b7}
+.invalid{background:rgba(239,68,68,.18);color:#fca5a5}
+.small{font-size:13px;color:#cbd5e1;margin-top:6px}
+.footer{text-align:center;color:#94a3b8;margin-top:16px;font-size:13px}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<div class="glass top">
+<div>
+<div class="brand"> PREMIUM SMART CONTRACT DASHBOARD</div>
+<h1>Blockchain Ticket System</h1>
+<div class="sub">
+Auto-load all tickets, search records, verify ownership, transfer securely, and manage admins with a premium animated UI.
+</div>
+</div>
+<button class="connect" onclick="connectWallet()">Connect Wallet</button>
+</div>
+
+<div class="grid">
+<div class="glass card">
+<div class="label">Contract</div>
+<div class="big">0x406B78ddbcf9701B50FbCA263E4f4DCEebC19719</div>
+</div>
+
+<div class="glass card">
+<div class="label">Wallet</div>
+<div class="big" id="walletText">Not Connected</div>
+</div>
+
+<div class="glass card">
+<div class="label">Total Tickets</div>
+<div class="big" id="count">0</div>
+</div>
+
+<div class="glass card">
+<div class="label">Admin</div>
+<div class="big" id="adminText">-</div>
+</div>
+</div>
+
+<div class="grid">
+<div class="glass card">
+<h3>Create Ticket</h3>
+<input id="eventName" placeholder="Event Name">
+<input id="uniqueCode" placeholder="Unique Code">
+<button class="action" onclick="createTicket()">Create Ticket</button>
+</div>
+
+<div class="glass card">
+<h3>Search Ticket</h3>
+<input id="searchId" placeholder="Enter Ticket ID">
+<button class="action" onclick="searchTicket()">Search</button>
+</div>
+
+<div class="glass card">
+<h3>Transfer Ticket</h3>
+<input id="transferId" placeholder="Ticket ID">
+<input id="toAddress" placeholder="Recipient Address">
+<button class="action" onclick="transferTicket()">Transfer</button>
+</div>
+
+<div class="glass card">
+<h3>Verify Ticket</h3>
+<input id="verifyId" placeholder="Ticket ID">
+<input id="verifyCode" placeholder="Security Code">
+<button class="action" onclick="verifyTicket()">Verify</button>
+</div>
+</div>
+
+<div class="glass status" id="status">Connect wallet to begin.</div>
+
+<div class="glass timeline">
+<h3>Existing Tickets Timeline</h3>
+<div id="ticketsList">No records loaded.</div>
+</div>
+
+<div class="footer">Powered by Ethereum + Ethers.js</div>
+
+</div>
+
+<script>
+const contractAddress="0x406B78ddbcf9701B50FbCA263E4f4DCEebC19719";
+
+const abi=[
+{"inputs":[],"stateMutability":"nonpayable","type":"constructor"},
+{"inputs":[],"name":"admin","outputs":[{"internalType":"address","name":"","type":"address"}],"stateMutability":"view","type":"function"},
+{"inputs":[],"name":"ticketCount","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},
+{"inputs":[{"internalType":"string","name":"_eventName","type":"string"},{"internalType":"string","name":"_uniqueCode","type":"string"}],"name":"createTicket","outputs":[],"stateMutability":"nonpayable","type":"function"},
+{"inputs":[{"internalType":"uint256","name":"_id","type":"uint256"},{"internalType":"address","name":"_to","type":"address"}],"name":"transferTicket","outputs":[],"stateMutability":"nonpayable","type":"function"},
+{"inputs":[{"internalType":"uint256","name":"_id","type":"uint256"},{"internalType":"string","name":"_code","type":"string"}],"name":"verifyTicket","outputs":[{"internalType":"bool","name":"","type":"bool"}],"stateMutability":"view","type":"function"},
+{"inputs":[{"internalType":"uint256","name":"_id","type":"uint256"}],"name":"getOwner","outputs":[{"internalType":"address","name":"","type":"address"}],"stateMutability":"view","type":"function"},
+{"inputs":[{"internalType":"uint256","name":"_id","type":"uint256"}],"name":"getTicket","outputs":[
+{"internalType":"uint256","name":"id","type":"uint256"},
+{"internalType":"string","name":"eventName","type":"string"},
+{"internalType":"address","name":"owner","type":"address"},
+{"internalType":"bool","name":"isValid","type":"bool"},
+{"internalType":"uint256","name":"createdAt","type":"uint256"}
+],"stateMutability":"view","type":"function"}
+];
+
+let provider,signer,contract;
+
+function setStatus(msg){
+document.getElementById("status").innerText=msg;
+}
+
+async function connectWallet(){
+try{
+if(!window.ethereum){
+setStatus("MetaMask not found");
+return;
+}
+
+await window.ethereum.request({method:"eth_requestAccounts"});
+
+provider=new ethers.providers.Web3Provider(window.ethereum);
+signer=provider.getSigner();
+contract=new ethers.Contract(contractAddress,abi,signer);
+
+const wallet=await signer.getAddress();
+walletText.innerText=wallet;
+
+adminText.innerText=await contract.admin();
+
+const count=Number(await contract.ticketCount());
+document.getElementById("count").innerText=count;
+
+setStatus("Wallet connected successfully ✅");
+await loadAllTickets();
+
+}catch(err){
+setStatus(err.reason||err.message);
+}
+}
+
+async function loadAllTickets(){
+try{
+const count=Number(await contract.ticketCount());
+const box=document.getElementById("ticketsList");
+
+if(count===0){
+box.innerHTML="No tickets found.";
+return;
+}
+
+let html="";
+
+for(let i=count;i>=1;i--){
+const t=await contract.getTicket(i);
+
+html+=`
+<div class="ticket">
+<b>Ticket #${Number(t.id)}</b> - ${t.eventName}
+<div class="small">Owner: ${t.owner}</div>
+<div class="small">Created: ${new Date(Number(t.createdAt)*1000).toLocaleString()}</div>
+<div class="badge ${t.isValid?'valid':'invalid'}">
+${t.isValid?'VALID':'INVALID'}
+</div>
+</div>
+`;
+}
+
+box.innerHTML=html;
+
+}catch(err){
+setStatus(err.reason||err.message);
+}
+}
+
+async function createTicket(){
+try{
+const tx=await contract.createTicket(
+eventName.value,
+uniqueCode.value
+);
+
+setStatus("Creating ticket...");
+await tx.wait();
+
+setStatus("Ticket created successfully ✅");
+count.innerText=await contract.ticketCount();
+await loadAllTickets();
+
+}catch(err){
+setStatus(err.reason||err.message);
+}
+}
+
+async function searchTicket(){
+try{
+const id=searchId.value;
+const t=await contract.getTicket(id);
+
+ticketsList.innerHTML=`
+<div class="ticket">
+<b>Search Result - Ticket #${Number(t.id)}</b> - ${t.eventName}
+<div class="small">Owner: ${t.owner}</div>
+<div class="small">Created: ${new Date(Number(t.createdAt)*1000).toLocaleString()}</div>
+<div class="badge ${t.isValid?'valid':'invalid'}">
+${t.isValid?'VALID':'INVALID'}
+</div>
+</div>
+`;
+
+setStatus("Ticket found ✅");
+
+}catch(err){
+setStatus("Ticket not found");
+}
+}
+
+async function transferTicket(){
+try{
+const tx=await contract.transferTicket(
+transferId.value,
+toAddress.value
+);
+
+setStatus("Transferring...");
+await tx.wait();
+
+setStatus("Transferred successfully ✅");
+await loadAllTickets();
+
+}catch(err){
+setStatus(err.reason||err.message);
+}
+}
+
+async function verifyTicket(){
+try{
+const ok=await contract.verifyTicket(
+verifyId.value,
+verifyCode.value
+);
+
+setStatus(ok?"Valid Ticket ✅":"Invalid Ticket ❌");
+
+}catch(err){
+setStatus(err.reason||err.message);
+}
+}
+</script>
+</body>
+</html>
